@@ -184,10 +184,10 @@
     <main class="flex-1 flex flex-col h-full relative min-w-0">
         
         <!-- Üst Bar (Header) -->
-        <header class="h-14 px-4 flex items-center justify-between shrink-0 z-20 relative">
+        <header class="h-16 md:h-14 pt-6 md:pt-0 px-4 flex items-center justify-between shrink-0 z-20 relative">
             <div class="flex items-center gap-2 relative">
                 <!-- Kapalıyken Görünen Sidebar Açma Butonu -->
-                <button id="openSidebarBtn" onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-bgInput text-[#b4b4b4] hover:text-white transition-colors hidden" title="Kenar çubuğunu aç">
+                <button id="openSidebarBtn" onclick="toggleSidebar()" class="p-2.5 md:p-2 rounded-xl hover:bg-bgInput text-[#b4b4b4] hover:text-white transition-colors hidden" title="Kenar çubuğunu aç">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="18" height="18" rx="5"></rect>
                         <path d="M9 3v18"></path>
@@ -205,8 +205,8 @@
                 </button>
 
                 <!-- Model Seçici Dropdown Menü -->
-                <div id="modelMenu" class="hidden absolute top-12 left-0 w-72 sm:w-80 bg-[#262626] border border-white/10 rounded-2xl shadow-2xl p-2 z-50 animate-message origin-top-left">
-                    <div class="max-h-[70vh] overflow-y-auto space-y-1 pr-1" id="modelListContainer">
+                <div id="modelMenu" class="hidden fixed sm:absolute inset-x-4 sm:inset-x-auto bottom-24 sm:bottom-auto sm:top-12 sm:left-0 w-auto sm:w-80 bg-[#262626] border border-white/10 rounded-2xl shadow-2xl p-2 z-50 animate-message origin-bottom sm:origin-top-left">
+                    <div class="max-h-[60vh] sm:max-h-[70vh] overflow-y-auto space-y-1 pr-1" id="modelListContainer">
                         <!-- Modeller JS ile doldurulacak -->
                     </div>
                 </div>
@@ -351,6 +351,7 @@
                 desc: 'Z.AI · Çok Hızlı',
                 provider: 'GLM',
                 baseUrl: 'https://api.z.ai/api/paas/v4/chat/completions',
+                useCorsProxy: true,
                 apiKey: 'fcbddd4016bc4a1badd42bdb407b4eae.mLqpPsXb4QUN5F3J'
             }
         ];
@@ -456,19 +457,49 @@
             selectedModel = found;
             if (activeModelLabel) activeModelLabel.textContent = found.name;
             if (modelMenu) modelMenu.classList.add('hidden');
-            if (activeSessionId) syncActiveSession();
             showToast(`${found.name} seçildi`);
         }
 
-        // Dışarı tıklayınca model menüsünü kapat
+        function renderModelMenu() {
+            if (!modelListContainer) return;
+            modelListContainer.innerHTML = MODELS.map(m => {
+                const isSelected = m.id === selectedModel.id;
+                return `
+                    <button type="button" onclick="selectModel('${m.id}')" class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition-colors ${isSelected ? 'bg-white/10 text-white' : 'text-[#c9c9c9] hover:bg-white/5 hover:text-white'}">
+                        <div class="min-w-0">
+                            <div class="text-sm font-medium truncate">${escapeHtml(m.name)}</div>
+                            <div class="text-xs text-[#8f8f8f] truncate">${escapeHtml(m.desc)}</div>
+                        </div>
+                        ${isSelected ? `<svg class="w-4 h-4 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
         document.addEventListener('click', (e) => {
             if (modelMenu && !modelMenu.classList.contains('hidden') && !e.target.closest('#modelMenu') && !e.target.closest('#modelDropdownBtn')) {
                 modelMenu.classList.add('hidden');
             }
         });
 
-        // Gerçek Sohbet Geçmişi (localStorage)
-        const STORAGE_KEY = 'ai_chat_sessions_v1';
+        // Gerçek Sohbet Geçmişi (Her kullanıcı/cihaz için benzersiz localStorage)
+        const USER_ID_KEY = 'ai_chat_user_id_v1';
+        function getOrCreateUserId() {
+            let uid = null;
+            try {
+                uid = localStorage.getItem(USER_ID_KEY);
+                if (!uid) {
+                    uid = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+                    localStorage.setItem(USER_ID_KEY, uid);
+                }
+            } catch (e) {
+                uid = 'default';
+            }
+            return uid;
+        }
+        const CURRENT_USER_ID = getOrCreateUserId();
+        const STORAGE_KEY = `ai_chat_sessions_v1_${CURRENT_USER_ID}`;
+        const ACTIVE_SESSION_KEY = `ai_chat_active_v1_${CURRENT_USER_ID}`;
         let sessions = [];
         let activeSessionId = null;
 
@@ -476,6 +507,10 @@
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 sessions = raw ? JSON.parse(raw) : [];
+                const savedActiveId = localStorage.getItem(ACTIVE_SESSION_KEY);
+                if (savedActiveId && sessions.some(s => s.id === savedActiveId)) {
+                    openSession(savedActiveId);
+                }
             } catch (e) {
                 sessions = [];
             }
@@ -485,6 +520,11 @@
         function saveSessions() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+                if (activeSessionId) {
+                    localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+                } else {
+                    localStorage.removeItem(ACTIVE_SESSION_KEY);
+                }
             } catch (e) {
                 console.warn('Sohbet geçmişi kaydedilemedi:', e);
             }
@@ -860,16 +900,12 @@
         // Yeni Sohbet Başlat
         function startNewChat() {
             activeSessionId = null;
+            try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
             conversationHistory = [];
             messagesList.innerHTML = '';
             messagesList.classList.add('hidden');
             welcomeScreen.classList.remove('hidden');
-            promptInput.value = '';
-            autoResize(promptInput);
             renderSidebarHistory();
-            if (window.innerWidth < 768 && isSidebarOpen) {
-                toggleSidebar();
-            }
         }
 
         // Öneri Tıklama
@@ -985,7 +1021,11 @@
             scrollToBottom();
 
             try {
-                const response = await fetch(selectedModel.baseUrl, {
+                const requestUrl = selectedModel.useCorsProxy
+                    ? `https://corsproxy.io/?${encodeURIComponent(selectedModel.baseUrl)}`
+                    : selectedModel.baseUrl;
+
+                const response = await fetch(requestUrl, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
