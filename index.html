@@ -129,6 +129,29 @@
             backdrop-filter: blur(2px);
             transition: opacity 0.3s ease;
         }
+
+        /* Light Tema Desteği */
+        html.light body {
+            background-color: #f7f7f8;
+            color: #171717;
+        }
+        html.light #sidebar {
+            background-color: #ececec;
+            border-color: rgba(0, 0, 0, 0.08);
+        }
+        html.light #chatForm {
+            background-color: #ffffff;
+            border-color: rgba(0, 0, 0, 0.12);
+        }
+        html.light #promptInput {
+            color: #171717;
+        }
+        html.light .bg-bgMain { background-color: #f7f7f8 !important; }
+        html.light .bg-bgSidebar { background-color: #ececec !important; }
+        html.light .bg-bgInput { background-color: #ffffff !important; }
+        html.light .text-white { color: #171717 !important; }
+        html.light .text-\[\#ececec\] { color: #1f2937 !important; }
+        html.light #sendBtn { background-color: #171717 !important; color: #ffffff !important; }
     </style>
 </head>
 <body class="bg-bgMain text-[#ececec] font-sans antialiased h-screen overflow-hidden flex selection:bg-white/20 selection:text-white">
@@ -163,18 +186,17 @@
 
         <!-- Sidebar Alt Kullanıcı Alanı -->
         <div class="p-3 border-t border-white/5">
-            <button class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-bgHover transition-colors">
-                <div class="w-8 h-8 rounded-full bg-white text-black font-semibold text-xs flex items-center justify-center shrink-0">
+            <button type="button" onclick="openSettingsModal()" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-bgHover transition-colors" title="Ayarlar">
+                <div id="sidebarUserAvatar" class="w-8 h-8 rounded-full bg-white text-black font-semibold text-xs flex items-center justify-center shrink-0">
                     K
                 </div>
                 <div class="flex-1 text-left overflow-hidden">
-                    <div class="text-sm font-medium text-white truncate">Kullanıcı</div>
+                    <div id="sidebarUserName" class="text-sm font-medium text-white truncate">Kullanıcı</div>
                 </div>
-                <!-- Hugeicons Style: More Horizontal -->
-                <svg class="w-4 h-4 text-[#b4b4b4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="1"></circle>
-                    <circle cx="19" cy="12" r="1"></circle>
-                    <circle cx="5" cy="12" r="1"></circle>
+                <!-- Hugeicons Style: Settings Gear -->
+                <svg class="w-4 h-4 text-[#b4b4b4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                 </svg>
             </button>
         </div>
@@ -273,7 +295,7 @@
                                     <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
                                 </svg>
                             </button>
-                            <button type="button" onclick="showToast('Web araması modu açıldı')" class="p-2 rounded-full hover:bg-white/10 text-[#b4b4b4] hover:text-white transition-colors" title="Web'de ara">
+                            <button type="button" id="webSearchBtn" onclick="toggleWebSearch()" class="hidden p-2 rounded-full hover:bg-white/10 text-[#b4b4b4] hover:text-white transition-colors border border-transparent" title="Web'de ara">
                                 <!-- Hugeicons Style: Globe -->
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="9"></circle>
@@ -285,18 +307,23 @@
                             </button>
                         </div>
 
-                        <!-- Gönder Butonu -->
+                        <!-- Gönder / Durdur Butonu -->
                         <button 
                             type="submit" 
                             id="sendBtn" 
+                            onclick="handleSendOrStopClick(event)"
                             disabled
                             class="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
                             title="Gönder"
                         >
                             <!-- Hugeicons Style: Arrow Up -->
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg id="sendIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M12 19V5"></path>
                                 <path d="M6 11L12 5L18 11"></path>
+                            </svg>
+                            <!-- Durdur (Kare) İkonu -->
+                            <svg id="stopIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="6" y="6" width="12" height="12" rx="2.5"></rect>
                             </svg>
                         </button>
                     </div>
@@ -307,6 +334,53 @@
             </div>
         </div>
     </main>
+
+    <!-- Ayarlar Pop-up Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onclick="closeSettingsModal()">
+        <div class="w-full max-w-md bg-[#262626] border border-white/10 rounded-2xl shadow-2xl p-5 animate-message" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-base font-semibold text-white">Ayarlar</h2>
+                <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-[#9b9b9b] hover:text-white transition-colors">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6L6 18"></path>
+                        <path d="M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Kullanıcı Adı -->
+                <div>
+                    <label class="block text-xs font-medium text-[#b4b4b4] mb-1.5">Kullanıcı Adı</label>
+                    <input id="settingsUsernameInput" type="text" placeholder="Kullanıcı" class="w-full bg-[#1a1a1a] border border-white/10 focus:border-white/25 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+
+                <!-- Tema Seçimi -->
+                <div>
+                    <label class="block text-xs font-medium text-[#b4b4b4] mb-1.5">Görünüm</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-theme-btn="dark" onclick="setThemePreference('dark')" class="theme-opt px-3 py-2 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-[#c9c9c9] hover:text-white transition-colors">Koyu</button>
+                        <button type="button" data-theme-btn="light" onclick="setThemePreference('light')" class="theme-opt px-3 py-2 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-[#c9c9c9] hover:text-white transition-colors">Açık</button>
+                        <button type="button" data-theme-btn="system" onclick="setThemePreference('system')" class="theme-opt px-3 py-2 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-[#c9c9c9] hover:text-white transition-colors">Sistem</button>
+                    </div>
+                </div>
+
+                <!-- Yanıt Modu -->
+                <div>
+                    <label class="block text-xs font-medium text-[#b4b4b4] mb-1.5">AI Yanıt Modu</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-stream-btn="stream" onclick="setResponseMode('stream')" class="stream-opt px-3 py-2 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-[#c9c9c9] hover:text-white transition-colors">Akan Kelimeler</button>
+                        <button type="button" data-stream-btn="instant" onclick="setResponseMode('instant')" class="stream-opt px-3 py-2 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-[#c9c9c9] hover:text-white transition-colors">Tek Seferde</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-2">
+                <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-[#b4b4b4] hover:text-white hover:bg-white/5 transition-colors">İptal</button>
+                <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl text-xs font-medium bg-white text-black hover:opacity-90 transition-opacity">Kaydet</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Bilgi / Toast Kutusu (Alert yerine) -->
     <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-[#2f2f2f] border border-white/10 text-white text-sm px-4 py-2.5 rounded-2xl shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50">
@@ -351,7 +425,7 @@
                 desc: 'Z.AI · Çok Hızlı',
                 provider: 'GLM',
                 baseUrl: 'https://api.z.ai/api/paas/v4/chat/completions',
-                useCorsProxy: true,
+                useCorsProxy: false,
                 apiKey: 'fcbddd4016bc4a1badd42bdb407b4eae.mLqpPsXb4QUN5F3J'
             }
         ];
@@ -359,7 +433,159 @@
         let selectedModel = MODELS[0];
         let conversationHistory = [];
         let isGenerating = false;
+        let webSearchEnabled = false;
+        let currentAbortController = null;
+        let streamInterval = null;
         let attachedFiles = []; // { name, type, content, size }
+
+        // Ayarlar (localStorage)
+        const SETTINGS_KEY = 'ai_chat_settings_v1';
+        let userSettings = {
+            username: 'Kullanıcı',
+            theme: 'dark', // 'dark' | 'light' | 'system'
+            responseMode: 'stream' // 'stream' | 'instant'
+        };
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_KEY);
+                if (raw) {
+                    userSettings = { ...userSettings, ...JSON.parse(raw) };
+                }
+            } catch (e) {}
+            applySettingsUI();
+        }
+
+        function applySettingsUI() {
+            const nameEl = document.getElementById('sidebarUserName');
+            const avatarEl = document.getElementById('sidebarUserAvatar');
+            const displayName = (userSettings.username || 'Kullanıcı').trim() || 'Kullanıcı';
+            if (nameEl) nameEl.textContent = displayName;
+            if (avatarEl) avatarEl.textContent = displayName.charAt(0).toLocaleUpperCase('tr-TR');
+
+            // Tema uygula
+            const htmlEl = document.documentElement;
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const activeTheme = userSettings.theme === 'system' ? (prefersDark ? 'dark' : 'light') : userSettings.theme;
+            if (activeTheme === 'light') {
+                htmlEl.classList.remove('dark');
+                htmlEl.classList.add('light');
+            } else {
+                htmlEl.classList.remove('light');
+                htmlEl.classList.add('dark');
+            }
+
+            // Modal içi buton vurguları
+            document.querySelectorAll('.theme-opt').forEach(btn => {
+                const active = btn.getAttribute('data-theme-btn') === userSettings.theme;
+                btn.className = `theme-opt px-3 py-2 rounded-xl text-xs font-medium border transition-colors ${active ? 'bg-white text-black border-white' : 'border-white/10 bg-white/5 text-[#c9c9c9] hover:text-white'}`;
+            });
+            document.querySelectorAll('.stream-opt').forEach(btn => {
+                const active = btn.getAttribute('data-stream-btn') === userSettings.responseMode;
+                btn.className = `stream-opt px-3 py-2 rounded-xl text-xs font-medium border transition-colors ${active ? 'bg-white text-black border-white' : 'border-white/10 bg-white/5 text-[#c9c9c9] hover:text-white'}`;
+            });
+        }
+
+        function openSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            const input = document.getElementById('settingsUsernameInput');
+            if (input) input.value = userSettings.username || 'Kullanıcı';
+            applySettingsUI();
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function setThemePreference(theme) {
+            userSettings.theme = theme;
+            applySettingsUI();
+        }
+
+        function setResponseMode(mode) {
+            userSettings.responseMode = mode;
+            applySettingsUI();
+        }
+
+        function saveSettings() {
+            const input = document.getElementById('settingsUsernameInput');
+            if (input) userSettings.username = input.value.trim() || 'Kullanıcı';
+            try {
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
+            } catch (e) {}
+            applySettingsUI();
+            closeSettingsModal();
+            showToast('Ayarlar kaydedildi');
+        }
+
+        function updateWebSearchVisibility() {
+            const webBtn = document.getElementById('webSearchBtn');
+            if (!webBtn) return;
+            if (selectedModel.id === 'glm-4.7-flash') {
+                webBtn.classList.remove('hidden');
+            } else {
+                webBtn.classList.add('hidden');
+                webSearchEnabled = false;
+                updateWebSearchButtonUI();
+            }
+        }
+
+        function toggleWebSearch() {
+            webSearchEnabled = !webSearchEnabled;
+            updateWebSearchButtonUI();
+            showToast(webSearchEnabled ? 'Web araması açık' : 'Web araması kapalı');
+        }
+
+        function updateWebSearchButtonUI() {
+            const webBtn = document.getElementById('webSearchBtn');
+            if (!webBtn) return;
+            if (webSearchEnabled) {
+                webBtn.classList.add('bg-white/15', 'text-white', 'border-white/25');
+                webBtn.classList.remove('text-[#b4b4b4]', 'border-transparent');
+            } else {
+                webBtn.classList.remove('bg-white/15', 'text-white', 'border-white/25');
+                webBtn.classList.add('text-[#b4b4b4]', 'border-transparent');
+            }
+        }
+
+        function setGeneratingUI(active) {
+            isGenerating = active;
+            const sendIcon = document.getElementById('sendIcon');
+            const stopIcon = document.getElementById('stopIcon');
+            if (active) {
+                if (sendIcon) sendIcon.classList.add('hidden');
+                if (stopIcon) stopIcon.classList.remove('hidden');
+                sendBtn.disabled = false;
+                sendBtn.title = 'Durdur';
+            } else {
+                if (sendIcon) sendIcon.classList.remove('hidden');
+                if (stopIcon) stopIcon.classList.add('hidden');
+                sendBtn.disabled = (promptInput.value.trim().length === 0 && attachedFiles.length === 0);
+                sendBtn.title = 'Gönder';
+            }
+        }
+
+        function handleSendOrStopClick(e) {
+            if (isGenerating) {
+                e.preventDefault();
+                stopGeneration();
+            }
+        }
+
+        function stopGeneration() {
+            if (currentAbortController) {
+                currentAbortController.abort();
+                currentAbortController = null;
+            }
+            if (streamInterval) {
+                clearInterval(streamInterval);
+                streamInterval = null;
+            }
+            setGeneratingUI(false);
+            showToast('Yanıt durduruldu');
+        }
 
         const fileInput = document.getElementById('fileInput');
         const attachedFilesPreview = document.getElementById('attachedFilesPreview');
@@ -457,6 +683,7 @@
             selectedModel = found;
             if (activeModelLabel) activeModelLabel.textContent = found.name;
             if (modelMenu) modelMenu.classList.add('hidden');
+            updateWebSearchVisibility();
             showToast(`${found.name} seçildi`);
         }
 
@@ -998,8 +1225,8 @@
 
         // Gerçek API İsteği Gönderme
         async function sendToAPI() {
-            isGenerating = true;
-            sendBtn.disabled = true;
+            setGeneratingUI(true);
+            currentAbortController = new AbortController();
 
             const loadingWrapper = document.createElement('div');
             loadingWrapper.className = 'flex w-full justify-start animate-message';
@@ -1021,21 +1248,24 @@
             scrollToBottom();
 
             try {
-                const requestUrl = selectedModel.useCorsProxy
-                    ? `https://corsproxy.io/?${encodeURIComponent(selectedModel.baseUrl)}`
-                    : selectedModel.baseUrl;
+                const requestUrl = selectedModel.baseUrl;
+                const payload = {
+                    model: selectedModel.id,
+                    stream: false,
+                    messages: conversationHistory
+                };
+                if (selectedModel.id === 'glm-4.7-flash' && webSearchEnabled) {
+                    payload.tools = [{ type: 'web_search', web_search: { enable: true } }];
+                }
 
                 const response = await fetch(requestUrl, {
                     method: 'POST',
+                    signal: currentAbortController.signal,
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${selectedModel.apiKey}`
                     },
-                    body: JSON.stringify({
-                        model: selectedModel.id,
-                        stream: false,
-                        messages: conversationHistory
-                    })
+                    body: JSON.stringify(payload)
                 });
 
                 if (!response.ok) {
@@ -1050,9 +1280,34 @@
                 loadingWrapper.remove();
                 conversationHistory.push({ role: 'assistant', content: aiContent });
                 syncActiveSession();
-                appendMessage('ai', aiContent);
+
+                if (userSettings.responseMode === 'stream') {
+                    const aiMsgEl = appendMessage('ai', '');
+                    const textContainer = aiMsgEl.querySelector('.ai-text');
+                    const words = aiContent.split(/(\s+)/);
+                    let idx = 0;
+                    let built = '';
+                    streamInterval = setInterval(() => {
+                        if (idx >= words.length) {
+                            clearInterval(streamInterval);
+                            streamInterval = null;
+                            textContainer.innerHTML = renderMarkdown(aiContent);
+                            setGeneratingUI(false);
+                            return;
+                        }
+                        built += words[idx++];
+                        textContainer.innerHTML = renderMarkdown(built);
+                        scrollToBottom();
+                    }, 22);
+                    return;
+                } else {
+                    appendMessage('ai', aiContent);
+                }
             } catch (err) {
                 loadingWrapper.remove();
+                if (err.name === 'AbortError') {
+                    return;
+                }
                 let errorDetail = err.message;
                 if (err.message === 'Failed to fetch') {
                     errorDetail = `Bağlantı engellendi (CORS veya ağ hatası). ${selectedModel.provider} sunucusu tarayıcıdan doğrudan isteğe izin vermiyor olabilir.`;
@@ -1060,8 +1315,10 @@
                 const errorText = `⚠️ Hata (${selectedModel.name}): ${errorDetail}`;
                 appendMessage('ai', errorText);
             } finally {
-                isGenerating = false;
-                sendBtn.disabled = (promptInput.value.trim().length === 0 && attachedFiles.length === 0);
+                currentAbortController = null;
+                if (!streamInterval) {
+                    setGeneratingUI(false);
+                }
             }
         }
 
@@ -1296,6 +1553,8 @@
         }
 
         // Başlangıçta kayıtlı sohbetleri yükle
+        loadSettings();
+        updateWebSearchVisibility();
         loadSessions();
     </script>
 </body>
